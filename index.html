@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liga Pokémon - Clasificación y Jornadas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter y Rajdhani para números deportivos -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        sport: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        pokeRed: '#ef4444',
+                        pokeDark: '#0f172a',
+                        pokeCard: '#1e293b',
+                        pokeGold: '#eab308',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b1120;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(239, 68, 68, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        .pokeball-btn {
+            position: relative;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .pokeball-btn.locked {
+            cursor: default !important;
+            pointer-events: none;
+        }
+
+        @media (min-width: 640px) {
+            .pokeball-btn {
+                width: 32px;
+                height: 32px;
+            }
+        }
+
+        .pokeball-btn:not(.locked):hover {
+            transform: scale(1.18);
+        }
+
+        .pokeball-btn:not(.locked):active {
+            transform: scale(0.92);
+        }
+
+        .pokeball-gray {
+            position: absolute;
+            inset: 0;
+            filter: grayscale(100%) brightness(0.65) contrast(0.9);
+            opacity: 0.7;
+            transition: opacity 0.25s ease;
+        }
+
+        .pokeball-color {
+            position: absolute;
+            inset: 0;
+            transform: scale(0);
+            opacity: 0;
+            transform-origin: center center;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+            filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.55));
+        }
+
+        .pokeball-btn.active .pokeball-color {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .pokeball-btn.active .pokeball-gray {
+            opacity: 0;
+        }
+
+        .pokeball-group:hover .pokeball-btn.preview:not(.locked) .pokeball-color {
+            transform: scale(0.88);
+            opacity: 0.65;
+        }
+
+        .pokeball-group:hover .pokeball-btn.preview:not(.locked) .pokeball-gray {
+            opacity: 0.25;
+        }
+
+        .pokeball-group:hover .pokeball-btn.active.preview:not(.locked) .pokeball-color {
+            transform: scale(1.04);
+            opacity: 1;
+        }
+
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-red-500 selection:text-white pb-16">
+
+    <!-- NAVBAR / HEADER -->
+    <header class="sticky top-0 z-30 bg-slate-900/85 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-red-500 to-red-700 p-0.5 shadow-md shadow-red-500/20 flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
+                        <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#ef4444"/>
+                        <rect x="4" y="45" width="92" height="10" fill="#0f172a"/>
+                        <circle cx="50" cy="50" r="16" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
+                        <circle cx="50" cy="50" r="7" fill="#cbd5e1"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                        LIGA POKÉMON
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">Temporada Oficial</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Clasificación automática y registro de combates cada 2 medallas</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div id="admin-indicator" class="hidden items-center gap-2">
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        Modo Admin Activo
+                    </span>
+                    <button onclick="openResetModal()" class="text-xs font-medium text-slate-300 hover:text-red-400 bg-slate-800 hover:bg-slate-750 border border-slate-700 px-3 py-2 rounded-lg transition-colors">
+                        Reiniciar Liga
+                    </button>
+                    <button onclick="logoutAdmin()" class="text-xs font-medium text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 px-3 py-2 rounded-lg transition-colors">
+                        Cerrar sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-8">
+
+        <!-- SECCIÓN 1: TABLA DE CLASIFICACIÓN -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-800/40">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-6 rounded-full bg-red-500"></span>
+                    <h2 class="text-base sm:text-lg font-bold text-white tracking-wide">CLASIFICACIÓN GENERAL</h2>
+                </div>
+                <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Haz clic en el <strong class="text-slate-200">nombre de un entrenador</strong> para ver todos sus combates.
+                </p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse select-none">
+                    <thead>
+                        <tr class="bg-slate-950/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                            <th class="py-3.5 pl-5 pr-2 w-14 text-center font-semibold">Pos</th>
+                            <th class="py-3.5 px-4 font-semibold">Entrenador</th>
+                            <th class="py-3.5 px-3 text-center font-semibold w-28 sm:w-32 text-emerald-400">Victorias</th>
+                            <th class="py-3.5 px-3 text-center font-semibold w-28 sm:w-32 text-rose-400">Derrotas</th>
+                            <th class="py-3.5 pl-3 pr-5 text-center font-semibold w-36 sm:w-44 text-sky-400">Dif. Pokémon</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standings-body" class="divide-y divide-slate-800/70 text-sm sm:text-base">
+                        <!-- Filas dinámicas -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="px-5 py-2.5 bg-slate-950/40 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>* Las estadísticas se calculan automáticamente a partir de los combates registrados abajo.</span>
+                <span>Orden: 1º Victorias • 2º Diferencia de Pokémon</span>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: COMBATES POR JORNADAS -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 p-4 sm:p-5 rounded-2xl">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-6 rounded-full bg-amber-400"></span>
+                        <h2 class="text-base sm:text-lg font-bold text-white tracking-wide">COMBATES POR JORNADA (CADA 2 MEDALLAS)</h2>
+                    </div>
+                    <p id="admin-notice" class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Pulsa en los nombres de los entrenadores para ver sus historiales. La edición de resultados está protegida.
+                    </p>
+                </div>
+
+                <!-- Botones de añadir jornada (Solo visibles en modo admin) -->
+                <div id="admin-round-actions" class="hidden items-center gap-2 self-start sm:self-center">
+                    <button onclick="addRound()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-red-600/20 transition-all flex items-center gap-2 active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        Añadir Jornada
+                    </button>
+                    <button onclick="deleteActiveRound()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/20 border border-slate-700 hover:border-rose-500/50 text-rose-300 hover:text-rose-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 7h12m-10 0 1 13h6l1-13M9 7V4h6v3"/></svg>
+                        Eliminar Jornada
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pestañas de Jornadas -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="rounds-tabs">
+                <!-- Tabs generadas por JS -->
+            </div>
+
+            <!-- Contenedor de combates -->
+            <div id="matches-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Tarjetas generadas por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTÓN DISCRETO DE ACCESO ADMIN (Abajo a la derecha) -->
+    <div class="fixed bottom-4 right-4 z-40">
+        <button onclick="openLoginModal()" class="w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white shadow-xl flex items-center justify-center transition-all backdrop-blur-sm" title="Acceso Administrador">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </button>
+    </div>
+
+    <!-- MODAL: DETALLE DE COMBATES DE UN ENTRENADOR -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm transition-opacity">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden animate-fadeIn">
+            <div class="px-5 py-4 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="modal-player-avatar" class="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 font-extrabold text-lg">
+                        L
+                    </div>
+                    <div>
+                        <h3 id="modal-player-name" class="text-lg font-bold text-white">Historial de Luno</h3>
+                        <p id="modal-player-summary" class="text-xs text-slate-400">0 Victorias • 0 Derrotas • Dif. PKM: 0</p>
+                    </div>
+                </div>
+                <button onclick="closePlayerModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/70 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div id="modal-matches-list" class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Contenido dinámico -->
+            </div>
+
+            <div class="px-5 py-3 bg-slate-950/60 border-t border-slate-800 flex justify-end items-center">
+                <button onclick="closePlayerModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition-colors">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN ADMIN -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    Acceso Administrador
+                </h3>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-slate-300">Introduce tu contraseña de administrador para desbloquear la edición.</p>
+            <input type="password" id="admin-pass-input" placeholder="Contraseña..." onkeydown="if(event.key==='Enter')verifyAdminPassword()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-red-500 outline-none" />
+            <div id="login-error" class="text-xs text-rose-400 hidden">Contraseña incorrecta</div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium">Cancelar</button>
+                <button onclick="verifyAdminPassword()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA REINICIAR LIGA -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center gap-3 text-red-400">
+                <div class="w-10 h-10 rounded-full bg-red-500/15 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-white">¿Reiniciar toda la Liga?</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Se borrarán todos los resultados de los combates y las jornadas volverán al estado inicial. Esta acción no se puede deshacer.
+            </p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-colors">
+                    Cancelar
+                </button>
+                <button onclick="confirmResetLeague()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold shadow-lg shadow-red-600/20 transition-colors">
+                    Sí, reiniciar todo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-msg">Guardado automáticamente</span>
+    </div>
+
+    <script>
+        // CONTRASEÑA DE ADMINISTRADOR EXACTA
+        const ADMIN_PASSWORD = '§1®Íø×W,ïsNI7h9IxbiÔpëÑ¾¼'; 
+        let isAdmin = localStorage.getItem('liga_is_admin') === 'true';
+
+        const STORAGE_KEY = 'liga_pokemon_data_v3';
+
+        const defaultPlayers = [
+            { id: 'p1', name: 'Luno' },
+            { id: 'p2', name: 'Leumasoo' },
+            { id: 'p3', name: 'Hoseru' },
+            { id: 'p4', name: 'Anakin' },
+            { id: 'p5', name: 'Cockito' },
+            { id: 'p6', name: 'MX' },
+            { id: 'p7', name: 'Faritto' },
+            { id: 'p8', name: 'TripleD' }
+        ];
+
+        function generateRoundMatches(roundId, players) {
+            const matches = [];
+            let matchIndex = 1;
+            for (let i = 0; i < players.length; i++) {
+                for (let j = i + 1; j < players.length; j++) {
+                    matches.push({
+                        id: `r${roundId}_m${matchIndex++}`,
+                        p1: players[i].id,
+                        p2: players[j].id,
+                        s1: null,
+                        s2: null
+                    });
+                }
+            }
+            return matches;
+        }
+
+        function createInitialState() {
+            const players = defaultPlayers.map(p => ({ ...p }));
+            const rounds = [
+                { id: 1, title: 'Jornada 1', subtitle: '2 Medallas', matches: generateRoundMatches(1, players) },
+                { id: 2, title: 'Jornada 2', subtitle: '4 Medallas', matches: generateRoundMatches(2, players) },
+                { id: 3, title: 'Jornada 3', subtitle: '6 Medallas', matches: generateRoundMatches(3, players) },
+                { id: 4, title: 'Jornada 4', subtitle: '8 Medallas', matches: generateRoundMatches(4, players) },
+                { id: 5, title: 'Jornada 5', subtitle: '10 Medallas', matches: generateRoundMatches(5, players) },
+                { id: 6, title: 'Jornada 6', subtitle: '12 Medallas', matches: generateRoundMatches(6, players) },
+                { id: 7, title: 'Jornada 7', subtitle: 'Post-Liga Pokémon', matches: generateRoundMatches(7, players) }
+            ];
+            return {
+                players: players,
+                rounds: rounds,
+                activeRoundId: 1
+            };
+        }
+
+        let state = loadState();
+        let currentModalPlayerId = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.players && parsed.rounds) {
+                        const defaultNameById = Object.fromEntries(defaultPlayers.map(p => [p.id, p.name]));
+                        defaultPlayers.forEach(defP => {
+                            let existing = parsed.players.find(p => p.id === defP.id);
+                            if (!existing) {
+                                parsed.players.push({ ...defP });
+                            } else {
+                                existing.name = defaultNameById[defP.id];
+                            }
+                        });
+                        parsed.players = parsed.players.filter(p => defaultNameById[p.id]);
+
+                        const roundDefinitions = [
+                            { id: 1, title: 'Jornada 1', subtitle: '2 Medallas' },
+                            { id: 2, title: 'Jornada 2', subtitle: '4 Medallas' },
+                            { id: 3, title: 'Jornada 3', subtitle: '6 Medallas' },
+                            { id: 4, title: 'Jornada 4', subtitle: '8 Medallas' },
+                            { id: 5, title: 'Jornada 5', subtitle: '10 Medallas' },
+                            { id: 6, title: 'Jornada 6', subtitle: '12 Medallas' },
+                            { id: 7, title: 'Jornada 7', subtitle: 'Post-Liga Pokémon' }
+                        ];
+                        roundDefinitions.forEach(def => {
+                            let round = parsed.rounds.find(r => r.id === def.id);
+                            if (!round) {
+                                round = {
+                                    id: def.id,
+                                    title: def.title,
+                                    subtitle: def.subtitle,
+                                    matches: generateRoundMatches(def.id, parsed.players)
+                                };
+                                parsed.rounds.push(round);
+                            } else {
+                                if (!round.title) round.title = def.title;
+                                if (!round.subtitle) round.subtitle = def.subtitle;
+                                const expectedMatches = generateRoundMatches(round.id, parsed.players);
+                                expectedMatches.forEach(expM => {
+                                    const exists = round.matches.some(
+                                        m => (m.p1 === expM.p1 && m.p2 === expM.p2) || (m.p1 === expM.p2 && m.p2 === expM.p1)
+                                    );
+                                    if (!exists) {
+                                        round.matches.push(expM);
+                                    }
+                                });
+                            }
+                        });
+                        parsed.rounds.sort((a, b) => a.id - b.id);
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.error("Error cargando datos:", e);
+            }
+            return createInitialState();
+        }
+
+        function saveState(silent = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (!silent) {
+                    showToast('Guardado automáticamente');
+                }
+            } catch (e) {
+                console.error("Error guardando datos:", e);
+            }
+        }
+
+        function getPlayerById(id) {
+            return state.players.find(p => p.id === id);
+        }
+
+        function getPlayerDisplayName(player) {
+            return player ? player.name : 'Desconocido';
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function calculateStandings() {
+            const statsMap = {};
+            state.players.forEach(p => {
+                statsMap[p.id] = {
+                    player: p,
+                    wins: 0,
+                    losses: 0,
+                    pkmFor: 0,
+                    pkmAgainst: 0,
+                    diff: 0
+                };
+            });
+
+            state.rounds.forEach(round => {
+                round.matches.forEach(m => {
+                    if (m.s1 !== null && m.s2 !== null && m.s1 !== '' && m.s2 !== '') {
+                        const s1 = Number(m.s1);
+                        const s2 = Number(m.s2);
+                        if (!isNaN(s1) && !isNaN(s2) && statsMap[m.p1] && statsMap[m.p2]) {
+                            statsMap[m.p1].pkmFor += s1;
+                            statsMap[m.p1].pkmAgainst += s2;
+                            statsMap[m.p2].pkmFor += s2;
+                            statsMap[m.p2].pkmAgainst += s1;
+
+                            if (s1 > s2) {
+                                statsMap[m.p1].wins += 1;
+                                statsMap[m.p2].losses += 1;
+                            } else if (s2 > s1) {
+                                statsMap[m.p2].wins += 1;
+                                statsMap[m.p1].losses += 1;
+                            }
+                        }
+                    }
+                });
+            });
+
+            const list = Object.values(statsMap).map(item => {
+                item.diff = item.pkmFor - item.pkmAgainst;
+                return item;
+            });
+
+            list.sort((a, b) => {
+                if (b.wins !== a.wins) return b.wins - a.wins;
+                if (b.diff !== a.diff) return b.diff - a.diff;
+                return a.player.id.localeCompare(b.player.id);
+            });
+
+            return list;
+        }
+
+        function renderStandings() {
+            const tbody = document.getElementById('standings-body');
+            if (!tbody) return;
+
+            const standings = calculateStandings();
+
+            tbody.innerHTML = standings.map((row, index) => {
+                const pos = index + 1;
+                const name = getPlayerDisplayName(row.player);
+
+                let posBadgeClass = 'bg-slate-800 text-slate-300 border-slate-700';
+                if (pos === 1) {
+                    posBadgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm shadow-amber-500/10';
+                } else if (pos === 2) {
+                    posBadgeClass = 'bg-slate-300/15 text-slate-200 border-slate-400/30';
+                } else if (pos === 3) {
+                    posBadgeClass = 'bg-orange-600/20 text-orange-300 border-orange-500/40';
+                }
+
+                const diffFormatted = row.diff > 0 ? `+${row.diff}` : `${row.diff}`;
+                const diffColorClass = row.diff > 0
+                    ? 'text-sky-400'
+                    : (row.diff < 0 ? 'text-rose-400' : 'text-slate-400');
+
+                return `
+                    <tr class="transition-colors hover:bg-slate-800/45">
+                        <td class="py-3.5 pl-5 pr-2 text-center">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg border text-xs font-bold ${posBadgeClass}">
+                                ${pos}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <button
+                                type="button"
+                                onclick="openPlayerModal('${row.player.id}')"
+                                class="group inline-flex items-center gap-2.5 text-left focus:outline-none"
+                            >
+                                <span class="font-bold text-sm sm:text-base transition-colors text-white group-hover:text-red-400">
+                                    ${escapeHtml(name)}
+                                </span>
+                                <span class="text-[11px] text-slate-500 group-hover:text-slate-300 transition-colors hidden sm:inline">
+                                    Ver combates →
+                                </span>
+                            </button>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-sport font-bold text-lg sm:text-xl text-emerald-400">
+                            ${row.wins}
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-sport font-bold text-lg sm:text-xl text-rose-400">
+                            ${row.losses}
+                        </td>
+                        <td class="py-3.5 pl-3 pr-5 text-center font-sport font-bold text-lg sm:text-xl ${diffColorClass}">
+                            ${diffFormatted}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function setActiveRound(roundId) {
+            state.activeRoundId = roundId;
+            saveState(true);
+            renderRoundsAndMatches();
+        }
+
+        function addRound() {
+            if (!isAdmin) return;
+            const nextNum = state.rounds.reduce((maxId, round) => Math.max(maxId, Number(round.id) || 0), 0) + 1;
+            const medals = nextNum * 2;
+            const newRound = {
+                id: nextNum,
+                title: `Jornada ${nextNum}`,
+                subtitle: `${medals} Medallas`,
+                matches: generateRoundMatches(nextNum, state.players)
+            };
+            state.rounds.push(newRound);
+            state.activeRoundId = nextNum;
+            saveState(false);
+            refreshAllViews();
+            showToast(`Añadida Jornada ${nextNum} (${medals} Medallas)`);
+        }
+
+        function editRound(roundId) {
+            if (!isAdmin) return;
+            const round = state.rounds.find(r => r.id === roundId);
+            if (!round) return;
+
+            const newTitle = prompt('Nombre de la jornada:', round.title || '');
+            if (newTitle === null) return;
+            const newSubtitle = prompt('¿Cuándo es esta jornada? (ej. 2 Medallas o Post-Liga):', round.subtitle || '');
+            if (newSubtitle === null) return;
+
+            const title = newTitle.trim();
+            const subtitle = newSubtitle.trim();
+            if (!title || !subtitle) return;
+
+            round.title = title;
+            round.subtitle = subtitle;
+            saveState(false);
+            refreshAllViews();
+            showToast('Jornada actualizada');
+        }
+
+        function deleteActiveRound() {
+            if (!isAdmin) return;
+            const round = state.rounds.find(r => r.id === state.activeRoundId);
+            if (!round || state.rounds.length <= 1) return;
+            
+            if (!confirm(`¿Eliminar "${round.title}" y todos sus combates?`)) return;
+
+            state.rounds = state.rounds.filter(r => r.id !== round.id);
+            state.activeRoundId = state.rounds[0].id;
+            saveState(false);
+            refreshAllViews();
+            showToast('Jornada eliminada');
+        }
+
+        function renderRoundsAndMatches() {
+            const tabsContainer = document.getElementById('rounds-tabs');
+            const matchesContainer = document.getElementById('matches-container');
+            const adminActions = document.getElementById('admin-round-actions');
+            const adminIndicator = document.getElementById('admin-indicator');
+
+            if (isAdmin) {
+                adminActions.classList.remove('hidden');
+                adminActions.classList.add('flex');
+                adminIndicator.classList.remove('hidden');
+                adminIndicator.classList.add('flex');
+            } else {
+                adminActions.classList.add('hidden');
+                adminActions.classList.remove('flex');
+                adminIndicator.classList.add('hidden');
+                adminIndicator.classList.remove('flex');
+            }
+
+            if (!state.rounds.some(r => r.id === state.activeRoundId) && state.rounds.length > 0) {
+                state.activeRoundId = state.rounds[0].id;
+            }
+
+            tabsContainer.innerHTML = state.rounds.map(r => {
+                const isActive = r.id === state.activeRoundId;
+                const playedCount = r.matches.filter(m => m.s1 !== null && m.s2 !== null).length;
+                const totalCount = r.matches.length;
+
+                return `
+                    <button 
+                        type="button"
+                        onclick="setActiveRound(${r.id})"
+                        class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition-all ${
+                            isActive 
+                                ? 'bg-red-500/15 border-red-500/60 text-white shadow-md shadow-red-500/10' 
+                                : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                        }"
+                    >
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-xs sm:text-sm">${escapeHtml(r.title)}</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                                playedCount === totalCount && totalCount > 0
+                                    ? 'bg-emerald-500/20 text-emerald-300'
+                                    : 'bg-slate-800 text-slate-400'
+                            }">${playedCount}/${totalCount}</span>
+                        </div>
+                        <div class="text-[11px] ${isActive ? 'text-red-300' : 'text-slate-500'} mt-0.5 flex items-center justify-between gap-3">
+                            <span>${escapeHtml(r.subtitle)}</span>
+                            ${isAdmin ? `<span class="text-sky-400 hover:underline" onclick="event.stopPropagation(); editRound(${r.id})">Editar</span>` : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeRound = state.rounds.find(r => r.id === state.activeRoundId);
+            if (!activeRound) {
+                matchesContainer.innerHTML = '';
+                return;
+            }
+
+            matchesContainer.innerHTML = activeRound.matches.map(m =>
+                buildMatchCardHTML(activeRound, m, false)
+            ).join('');
+        }
+
+        function getPokeballSVG(isGray = false) {
+            const topColor = isGray ? '#64748b' : '#ef4444';
+            return `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="45" fill="#f8fafc" stroke="#0f172a" stroke-width="7"/>
+                    <path d="M 5 50 A 45 45 0 0 1 95 50 Z" fill="${topColor}"/>
+                    <rect x="5" y="45" width="90" height="10" fill="#0f172a"/>
+                    <circle cx="50" cy="50" r="16" fill="#f8fafc" stroke="#0f172a" stroke-width="7"/>
+                    <circle cx="50" cy="50" r="6" fill="#94a3b8"/>
+                </svg>
+            `;
+        }
+
+        function buildPokeballsRowHTML(roundId, matchId, side, currentScore) {
+            const count = currentScore !== null && currentScore !== '' ? Number(currentScore) : 0;
+            const order = side === 1 ? [6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6];
+
+            const balls = order.map(pos => {
+                const isActive = count >= pos;
+                const lockedClass = isAdmin ? '' : 'locked';
+                const clickAttr = isAdmin ? `onclick="selectPokeball(${roundId}, '${matchId}', ${side}, ${pos})"` : '';
+                const hoverAttr = isAdmin ? `onmouseenter="previewPokeballs(this, ${pos})"` : '';
+
+                return `
+                    <button
+                        type="button"
+                        data-pos="${pos}"
+                        ${clickAttr}
+                        ${hoverAttr}
+                        title="${isAdmin ? pos + ' Pokémon' : 'Solo lectura'}"
+                        class="pokeball-btn ${isActive ? 'active' : ''} ${lockedClass}"
+                    >
+                        <span class="pokeball-gray">${getPokeballSVG(true)}</span>
+                        <span class="pokeball-color">${getPokeballSVG(false)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div 
+                    class="pokeball-group flex w-full max-w-full flex-wrap items-center justify-center gap-1 sm:gap-1.5 bg-slate-950/70 border border-slate-800/90 px-2 py-1.5 rounded-xl"
+                    ${isAdmin ? 'onmouseleave="clearPokeballPreview(this)"' : ''}
+                >
+                    ${balls}
+                </div>
+            `;
+        }
+
+        function previewPokeballs(btnElement, hoverPos) {
+            if (!isAdmin) return;
+            const group = btnElement.closest('.pokeball-group');
+            if (!group) return;
+            group.querySelectorAll('.pokeball-btn').forEach(btn => {
+                const pos = Number(btn.getAttribute('data-pos'));
+                if (pos <= hoverPos) {
+                    btn.classList.add('preview');
+                } else {
+                    btn.classList.remove('preview');
+                }
+            });
+        }
+
+        function clearPokeballPreview(groupElement) {
+            if (!isAdmin || !groupElement) return;
+            groupElement.querySelectorAll('.pokeball-btn').forEach(btn => {
+                btn.classList.remove('preview');
+            });
+        }
+
+        function buildMatchCardHTML(round, match, showRoundBadge = false) {
+            const p1 = getPlayerById(match.p1);
+            const p2 = getPlayerById(match.p2);
+            const name1 = getPlayerDisplayName(p1);
+            const name2 = getPlayerDisplayName(p2);
+
+            const hasResult = match.s1 !== null && match.s2 !== null && match.s1 !== '' && match.s2 !== '';
+            const s1Num = hasResult ? Number(match.s1) : null;
+            const s2Num = hasResult ? Number(match.s2) : null;
+            const p1Wins = hasResult && s1Num > s2Num;
+            const p2Wins = hasResult && s2Num > s1Num;
+
+            const statusBadge = hasResult
+                ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Finalizado</span>`
+                : `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700/80">Pendiente</span>`;
+
+            const disabledAttr = isAdmin ? '' : 'disabled';
+
+            return `
+                <div class="bg-slate-900/95 border ${hasResult ? 'border-slate-700/90' : 'border-slate-800'} rounded-2xl p-4 sm:p-5 shadow-lg transition-all hover:border-slate-700">
+                    <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800/80">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            ${showRoundBadge ? `${escapeHtml(round.title)} • ` : 'Combate • '}${escapeHtml(round.subtitle)}
+                        </span>
+                        <div class="flex items-center gap-2">
+                            ${hasResult && isAdmin ? `
+                                <button type="button" onclick="clearMatch(${round.id}, '${match.id}')" title="Limpiar resultado" class="text-[11px] text-slate-500 hover:text-rose-400 transition-colors">
+                                    Limpiar
+                                </button>
+                            ` : ''}
+                            ${statusBadge}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
+                        <div class="flex min-w-0 w-full flex-col items-center justify-center gap-2">
+                            <div class="flex min-w-0 flex-wrap items-center justify-center gap-2 text-center">
+                                <span class="font-bold text-base sm:text-lg text-center break-words ${p1Wins ? 'text-emerald-400' : 'text-white'}">
+                                    ${escapeHtml(name1)}
+                                </span>
+                                ${p1Wins ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Gana</span>' : ''}
+                            </div>
+                            ${buildPokeballsRowHTML(round.id, match.id, 1, match.s1)}
+                        </div>
+
+                        <div class="flex items-center justify-center gap-1.5 sm:gap-2 shrink-0">
+                            <input
+                                type="number"
+                                min="0"
+                                max="6"
+                                placeholder="-"
+                                value="${match.s1 !== null ? match.s1 : ''}"
+                                ${disabledAttr}
+                                onchange="updateMatchScore(${round.id}, '${match.id}', 1, this.value)"
+                                class="w-10 h-11 sm:w-14 sm:h-14 rounded-xl bg-slate-950 border ${p1Wins ? 'border-emerald-500/60 text-emerald-400' : 'border-slate-700 text-white'} text-center font-sport font-bold text-xl sm:text-2xl focus:border-red-500 focus:outline-none transition-colors ${!isAdmin ? 'opacity-90 cursor-default' : ''}"
+                            />
+                            <span class="text-slate-500 font-bold text-base sm:text-lg">-</span>
+                            <input
+                                type="number"
+                                min="0"
+                                max="6"
+                                placeholder="-"
+                                value="${match.s2 !== null ? match.s2 : ''}"
+                                ${disabledAttr}
+                                onchange="updateMatchScore(${round.id}, '${match.id}', 2, this.value)"
+                                class="w-10 h-11 sm:w-14 sm:h-14 rounded-xl bg-slate-950 border ${p2Wins ? 'border-emerald-500/60 text-emerald-400' : 'border-slate-700 text-white'} text-center font-sport font-bold text-xl sm:text-2xl focus:border-red-500 focus:outline-none transition-colors ${!isAdmin ? 'opacity-90 cursor-default' : ''}"
+                            />
+                        </div>
+
+                        <div class="flex min-w-0 w-full flex-col items-center justify-center gap-2">
+                            <div class="flex min-w-0 flex-wrap items-center justify-center gap-2 text-center">
+                                ${p2Wins ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Gana</span>' : ''}
+                                <span class="font-bold text-base sm:text-lg text-center break-words ${p2Wins ? 'text-emerald-400' : 'text-white'}">
+                                    ${escapeHtml(name2)}
+                                </span>
+                            </div>
+                            ${buildPokeballsRowHTML(round.id, match.id, 2, match.s2)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectPokeball(roundId, matchId, side, pos) {
+            if (!isAdmin) return;
+            const round = state.rounds.find(r => r.id === roundId);
+            if (!round) return;
+            const match = round.matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const currentVal = side === 1 ? match.s1 : match.s2;
+            const newVal = currentVal === pos ? 0 : pos;
+
+            if (side === 1) {
+                match.s1 = newVal;
+                if (match.s2 === null) match.s2 = 0;
+            } else {
+                match.s2 = newVal;
+                if (match.s1 === null) match.s1 = 0;
+            }
+
+            saveState(false);
+            refreshAllViews();
+        }
+
+        function updateMatchScore(roundId, matchId, side, rawValue) {
+            if (!isAdmin) return;
+            const round = state.rounds.find(r => r.id === roundId);
+            if (!round) return;
+            const match = round.matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            if (rawValue === '' || rawValue === null) {
+                if (side === 1) match.s1 = null;
+                else match.s2 = null;
+            } else {
+                let val = parseInt(rawValue, 10);
+                if (isNaN(val)) val = 0;
+                val = Math.max(0, Math.min(6, val));
+                if (side === 1) {
+                    match.s1 = val;
+                    if (match.s2 === null) match.s2 = 0;
+                } else {
+                    match.s2 = val;
+                    if (match.s1 === null) match.s1 = 0;
+                }
+            }
+
+            saveState(false);
+            refreshAllViews();
+        }
+
+        function clearMatch(roundId, matchId) {
+            if (!isAdmin) return;
+            const round = state.rounds.find(r => r.id === roundId);
+            if (!round) return;
+            const match = round.matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            match.s1 = null;
+            match.s2 = null;
+            saveState(false);
+            refreshAllViews();
+        }
+
+        function openPlayerModal(playerId) {
+            currentModalPlayerId = playerId;
+            const modal = document.getElementById('player-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderPlayerModal();
+        }
+
+        function closePlayerModal() {
+            currentModalPlayerId = null;
+            const modal = document.getElementById('player-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderPlayerModal() {
+            if (!currentModalPlayerId) return;
+            const player = getPlayerById(currentModalPlayerId);
+            if (!player) return;
+
+            const name = getPlayerDisplayName(player);
+            document.getElementById('modal-player-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('modal-player-name').textContent = `Historial de ${name}`;
+
+            const standings = calculateStandings();
+            const playerStats = standings.find(s => s.player.id === currentModalPlayerId);
+
+            if (playerStats) {
+                const diffStr = playerStats.diff > 0 ? `+${playerStats.diff}` : `${playerStats.diff}`;
+                document.getElementById('modal-player-summary').textContent = 
+                    `${playerStats.wins} Victorias • ${playerStats.losses} Derrotas • Dif. Pokémon: ${diffStr}`;
+            }
+
+            const listContainer = document.getElementById('modal-matches-list');
+            listContainer.innerHTML = state.rounds.map(round => {
+                const playerMatches = round.matches.filter(
+                    m => m.p1 === currentModalPlayerId || m.p2 === currentModalPlayerId
+                );
+
+                return `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                                ${escapeHtml(round.title)} (${escapeHtml(round.subtitle)})
+                            </h4>
+                        </div>
+                        <div class="space-y-3">
+                            ${playerMatches.map(m => buildMatchCardHTML(round, m, false)).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openLoginModal() {
+            if (isAdmin) {
+                showToast('Ya estás en modo administrador');
+                return;
+            }
+            document.getElementById('admin-pass-input').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('admin-pass-input').focus();
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPassword() {
+            const val = document.getElementById('admin-pass-input').value;
+            if (val === ADMIN_PASSWORD) {
+                isAdmin = true;
+                localStorage.setItem('liga_is_admin', 'true');
+                closeLoginModal();
+                refreshAllViews();
+                showToast('¡Modo Administrador activado!');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            localStorage.setItem('liga_is_admin', 'false');
+            refreshAllViews();
+            showToast('Sesión de administrador cerrada');
+        }
+
+        function refreshAllViews() {
+            renderStandings();
+            renderRoundsAndMatches();
+            if (currentModalPlayerId) {
+                renderPlayerModal();
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        function openResetModal() {
+            if (!isAdmin) return;
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetLeague() {
+            if (!isAdmin) return;
+            state = createInitialState();
+            saveState(false);
+            closeResetModal();
+            refreshAllViews();
+            showToast('Liga reiniciada por completo');
+        }
+
+        document.getElementById('player-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'player-modal') closePlayerModal();
+        });
+        document.getElementById('login-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'login-modal') closeLoginModal();
+        });
+        document.getElementById('reset-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'reset-modal') closeResetModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePlayerModal();
+                closeLoginModal();
+                closeResetModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshAllViews();
+        });
+    </script>
+</body>
+</html>
