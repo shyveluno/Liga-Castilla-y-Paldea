@@ -135,7 +135,7 @@
         }
     </style>
 </head>
-<body class="text-slate-100 antialiased selection:bg-red-500 selection:text-white pb-16">
+<body class="text-slate-100 antialiased selection:bg-red-500 selection:text-white pb-20">
 
     <!-- NAVBAR / HEADER -->
     <header class="sticky top-0 z-30 bg-slate-900/85 backdrop-blur-md border-b border-slate-800 shadow-lg">
@@ -165,10 +165,10 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                         Modo Admin Activo
                     </span>
-                    <button onclick="openResetModal()" class="text-xs font-medium text-slate-300 hover:text-red-400 bg-slate-800 hover:bg-slate-750 border border-slate-700 px-3 py-2 rounded-lg transition-colors">
+                    <button type="button" onclick="openResetModal()" class="text-xs font-medium text-slate-300 hover:text-red-400 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg transition-colors">
                         Reiniciar Liga
                     </button>
-                    <button onclick="logoutAdmin()" class="text-xs font-medium text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 px-3 py-2 rounded-lg transition-colors">
+                    <button type="button" onclick="logoutAdmin()" class="text-xs font-medium text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 px-3 py-2 rounded-lg transition-colors">
                         Cerrar sesión
                     </button>
                 </div>
@@ -227,13 +227,13 @@
                     </p>
                 </div>
 
-                <!-- Botones de añadir jornada (Solo visibles en modo admin) -->
+                <!-- Botones de añadir/eliminar jornada (Solo visibles en modo admin) -->
                 <div id="admin-round-actions" class="hidden items-center gap-2 self-start sm:self-center">
-                    <button onclick="addRound()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-red-600/20 transition-all flex items-center gap-2 active:scale-95">
+                    <button type="button" onclick="addRound()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-red-600/20 transition-all flex items-center gap-2 active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                         Añadir Jornada
                     </button>
-                    <button onclick="deleteActiveRound()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/20 border border-slate-700 hover:border-rose-500/50 text-rose-300 hover:text-rose-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 active:scale-95">
+                    <button type="button" id="delete-round-btn" onclick="deleteActiveRound()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/20 border border-slate-700 hover:border-rose-500/50 text-rose-300 hover:text-rose-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 7h12m-10 0 1 13h6l1-13M9 7V4h6v3"/></svg>
                         Eliminar Jornada
                     </button>
@@ -241,7 +241,7 @@
             </div>
 
             <!-- Pestañas de Jornadas -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="rounds-tabs">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1" id="rounds-tabs">
                 <!-- Tabs generadas por JS -->
             </div>
 
@@ -254,26 +254,31 @@
     </main>
 
     <!-- BOTÓN DISCRETO DE ACCESO ADMIN (Abajo a la derecha) -->
-    <div class="fixed bottom-4 right-4 z-40">
-        <button onclick="openLoginModal()" class="w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white shadow-xl flex items-center justify-center transition-all backdrop-blur-sm" title="Acceso Administrador">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-        </button>
-    </div>
+    <button
+        type="button"
+        id="admin-lock-btn"
+        onclick="openLoginModal()"
+        class="fixed bottom-4 right-4 z-50 w-11 h-11 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white shadow-xl flex items-center justify-center transition-all cursor-pointer"
+        title="Acceso Administrador"
+        aria-label="Acceso Administrador"
+    >
+        <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+    </button>
 
     <!-- MODAL: DETALLE DE COMBATES DE UN ENTRENADOR -->
-    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm transition-opacity">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden animate-fadeIn">
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div id="modal-player-avatar" class="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 font-extrabold text-lg">
                         L
                     </div>
                     <div>
-                        <h3 id="modal-player-name" class="text-lg font-bold text-white">Historial de Luno</h3>
+                        <h3 id="modal-player-name" class="text-lg font-bold text-white">Historial</h3>
                         <p id="modal-player-summary" class="text-xs text-slate-400">0 Victorias • 0 Derrotas • Dif. PKM: 0</p>
                     </div>
                 </div>
-                <button onclick="closePlayerModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/70 transition-colors">
+                <button type="button" onclick="closePlayerModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/70 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -283,7 +288,7 @@
             </div>
 
             <div class="px-5 py-3 bg-slate-950/60 border-t border-slate-800 flex justify-end items-center">
-                <button onclick="closePlayerModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition-colors">
+                <button type="button" onclick="closePlayerModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition-colors">
                     Cerrar
                 </button>
             </div>
@@ -298,14 +303,14 @@
                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                     Acceso Administrador
                 </h3>
-                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white">✕</button>
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
             </div>
             <p class="text-xs text-slate-300">Introduce tu contraseña de administrador para desbloquear la edición.</p>
             <input type="password" id="admin-pass-input" placeholder="Contraseña..." onkeydown="if(event.key==='Enter')verifyAdminPassword()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-red-500 outline-none" />
             <div id="login-error" class="text-xs text-rose-400 hidden">Contraseña incorrecta</div>
             <div class="flex justify-end gap-2.5 pt-2">
-                <button onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium">Cancelar</button>
-                <button onclick="verifyAdminPassword()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Entrar</button>
+                <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium cursor-pointer">Cancelar</button>
+                <button type="button" id="login-submit-btn" onclick="verifyAdminPassword()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer">Entrar</button>
             </div>
         </div>
     </div>
@@ -320,13 +325,13 @@
                 <h3 class="text-lg font-bold text-white">¿Reiniciar toda la Liga?</h3>
             </div>
             <p class="text-sm text-slate-300 leading-relaxed">
-                Se borrarán todos los resultados de los combates y las jornadas volverán al estado inicial. Esta acción no se puede deshacer.
+                Se borrarán todas las jornadas y resultados registrados. Esta acción no se puede deshacer.
             </p>
             <div class="flex justify-end gap-2.5 pt-2">
-                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-colors">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-colors">
                     Cancelar
                 </button>
-                <button onclick="confirmResetLeague()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold shadow-lg shadow-red-600/20 transition-colors">
+                <button type="button" onclick="confirmResetLeague()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold shadow-lg shadow-red-600/20 transition-colors">
                     Sí, reiniciar todo
                 </button>
             </div>
@@ -334,17 +339,23 @@
     </div>
 
     <!-- TOAST NOTIFICACIÓN -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2">
+    <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
         <span id="toast-msg">Guardado automáticamente</span>
     </div>
 
     <script>
-        // CONTRASEÑA DE ADMINISTRADOR EXACTA
-        const ADMIN_PASSWORD = '§1®Íø×W,ïsNI7h9IxbiÔpëÑ¾¼'; 
-        let isAdmin = localStorage.getItem('liga_is_admin') === 'true';
+        // CONTRASEÑA DE ADMINISTRADOR EN ESCAPE UNICODE PURO (inmune a errores de codificación)
+        const ADMIN_PASSWORD = '\u00a71\u00ae\u00cd\u00f8\u00d7W,\u00efsNI7h9Ixbi\u00d4p\u00eb\u00d1\u00be\u00bc';
+        const ADMIN_KEY = 'liga_is_admin';
+        const STORAGE_KEY = 'liga_pokemon_data_v5';
 
-        const STORAGE_KEY = 'liga_pokemon_data_v3';
+        let isAdmin = false;
+        try {
+            isAdmin = localStorage.getItem(ADMIN_KEY) === 'true';
+        } catch (e) {
+            isAdmin = false;
+        }
 
         const defaultPlayers = [
             { id: 'p1', name: 'Luno' },
@@ -375,32 +386,19 @@
         }
 
         function createInitialState() {
-            const players = defaultPlayers.map(p => ({ ...p }));
-            const rounds = [
-                { id: 1, title: 'Jornada 1', subtitle: '2 Medallas', matches: generateRoundMatches(1, players) },
-                { id: 2, title: 'Jornada 2', subtitle: '4 Medallas', matches: generateRoundMatches(2, players) },
-                { id: 3, title: 'Jornada 3', subtitle: '6 Medallas', matches: generateRoundMatches(3, players) },
-                { id: 4, title: 'Jornada 4', subtitle: '8 Medallas', matches: generateRoundMatches(4, players) },
-                { id: 5, title: 'Jornada 5', subtitle: '10 Medallas', matches: generateRoundMatches(5, players) },
-                { id: 6, title: 'Jornada 6', subtitle: '12 Medallas', matches: generateRoundMatches(6, players) },
-                { id: 7, title: 'Jornada 7', subtitle: 'Post-Liga Pokémon', matches: generateRoundMatches(7, players) }
-            ];
             return {
-                players: players,
-                rounds: rounds,
-                activeRoundId: 1
+                players: defaultPlayers.map(p => ({ ...p })),
+                rounds: [],
+                activeRoundId: null
             };
         }
-
-        let state = loadState();
-        let currentModalPlayerId = null;
 
         function loadState() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (parsed && parsed.players && parsed.rounds) {
+                    if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.rounds)) {
                         const defaultNameById = Object.fromEntries(defaultPlayers.map(p => [p.id, p.name]));
                         defaultPlayers.forEach(defP => {
                             let existing = parsed.players.find(p => p.id === defP.id);
@@ -412,48 +410,38 @@
                         });
                         parsed.players = parsed.players.filter(p => defaultNameById[p.id]);
 
-                        const roundDefinitions = [
-                            { id: 1, title: 'Jornada 1', subtitle: '2 Medallas' },
-                            { id: 2, title: 'Jornada 2', subtitle: '4 Medallas' },
-                            { id: 3, title: 'Jornada 3', subtitle: '6 Medallas' },
-                            { id: 4, title: 'Jornada 4', subtitle: '8 Medallas' },
-                            { id: 5, title: 'Jornada 5', subtitle: '10 Medallas' },
-                            { id: 6, title: 'Jornada 6', subtitle: '12 Medallas' },
-                            { id: 7, title: 'Jornada 7', subtitle: 'Post-Liga Pokémon' }
-                        ];
-                        roundDefinitions.forEach(def => {
-                            let round = parsed.rounds.find(r => r.id === def.id);
-                            if (!round) {
-                                round = {
-                                    id: def.id,
-                                    title: def.title,
-                                    subtitle: def.subtitle,
-                                    matches: generateRoundMatches(def.id, parsed.players)
-                                };
-                                parsed.rounds.push(round);
-                            } else {
-                                if (!round.title) round.title = def.title;
-                                if (!round.subtitle) round.subtitle = def.subtitle;
-                                const expectedMatches = generateRoundMatches(round.id, parsed.players);
-                                expectedMatches.forEach(expM => {
-                                    const exists = round.matches.some(
-                                        m => (m.p1 === expM.p1 && m.p2 === expM.p2) || (m.p1 === expM.p2 && m.p2 === expM.p1)
-                                    );
-                                    if (!exists) {
-                                        round.matches.push(expM);
-                                    }
-                                });
-                            }
+                        parsed.rounds.forEach(round => {
+                            if (!Array.isArray(round.matches)) round.matches = [];
+                            const expectedMatches = generateRoundMatches(round.id, parsed.players);
+                            expectedMatches.forEach(expM => {
+                                const exists = round.matches.some(
+                                    m => (m.p1 === expM.p1 && m.p2 === expM.p2) || (m.p1 === expM.p2 && m.p2 === expM.p1)
+                                );
+                                if (!exists) {
+                                    round.matches.push(expM);
+                                }
+                            });
                         });
+
                         parsed.rounds.sort((a, b) => a.id - b.id);
+
+                        if (parsed.rounds.length === 0) {
+                            parsed.activeRoundId = null;
+                        } else if (!parsed.rounds.some(r => r.id === parsed.activeRoundId)) {
+                            parsed.activeRoundId = parsed.rounds[0].id;
+                        }
+
                         return parsed;
                     }
                 }
             } catch (e) {
-                console.error("Error cargando datos:", e);
+                console.error('Error cargando datos:', e);
             }
             return createInitialState();
         }
+
+        let state = loadState();
+        let currentModalPlayerId = null;
 
         function saveState(silent = true) {
             try {
@@ -462,7 +450,7 @@
                     showToast('Guardado automáticamente');
                 }
             } catch (e) {
-                console.error("Error guardando datos:", e);
+                console.error('Error guardando datos:', e);
             }
         }
 
@@ -639,12 +627,12 @@
         function deleteActiveRound() {
             if (!isAdmin) return;
             const round = state.rounds.find(r => r.id === state.activeRoundId);
-            if (!round || state.rounds.length <= 1) return;
+            if (!round) return;
             
             if (!confirm(`¿Eliminar "${round.title}" y todos sus combates?`)) return;
 
             state.rounds = state.rounds.filter(r => r.id !== round.id);
-            state.activeRoundId = state.rounds[0].id;
+            state.activeRoundId = state.rounds.length > 0 ? state.rounds[0].id : null;
             saveState(false);
             refreshAllViews();
             showToast('Jornada eliminada');
@@ -655,20 +643,45 @@
             const matchesContainer = document.getElementById('matches-container');
             const adminActions = document.getElementById('admin-round-actions');
             const adminIndicator = document.getElementById('admin-indicator');
+            const deleteRoundBtn = document.getElementById('delete-round-btn');
+            const lockBtn = document.getElementById('admin-lock-btn');
 
             if (isAdmin) {
                 adminActions.classList.remove('hidden');
                 adminActions.classList.add('flex');
                 adminIndicator.classList.remove('hidden');
                 adminIndicator.classList.add('flex');
+                if (deleteRoundBtn) {
+                    deleteRoundBtn.classList.toggle('hidden', state.rounds.length === 0);
+                }
+                if (lockBtn) {
+                    lockBtn.classList.add('border-amber-500/60', 'text-amber-400');
+                }
             } else {
                 adminActions.classList.add('hidden');
                 adminActions.classList.remove('flex');
                 adminIndicator.classList.add('hidden');
                 adminIndicator.classList.remove('flex');
+                if (lockBtn) {
+                    lockBtn.classList.remove('border-amber-500/60', 'text-amber-400');
+                }
             }
 
-            if (!state.rounds.some(r => r.id === state.activeRoundId) && state.rounds.length > 0) {
+            if (state.rounds.length === 0) {
+                state.activeRoundId = null;
+                tabsContainer.innerHTML = '';
+                matchesContainer.innerHTML = `
+                    <div class="col-span-full bg-slate-900/70 border border-dashed border-slate-800 rounded-2xl p-8 text-center space-y-2">
+                        <p class="text-sm sm:text-base font-semibold text-slate-300">No hay jornadas creadas todavía</p>
+                        <p class="text-xs text-slate-500">
+                            ${isAdmin ? 'Pulsa en "Añadir Jornada" para crear la primera jornada de combates.' : 'El administrador aún no ha añadido jornadas.'}
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!state.rounds.some(r => r.id === state.activeRoundId)) {
                 state.activeRoundId = state.rounds[0].id;
             }
 
@@ -962,6 +975,11 @@
             }
 
             const listContainer = document.getElementById('modal-matches-list');
+            if (state.rounds.length === 0) {
+                listContainer.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Aún no hay jornadas registradas.</p>`;
+                return;
+            }
+
             listContainer.innerHTML = state.rounds.map(round => {
                 const playerMatches = round.matches.filter(
                     m => m.p1 === currentModalPlayerId || m.p2 === currentModalPlayerId
@@ -987,36 +1005,52 @@
                 showToast('Ya estás en modo administrador');
                 return;
             }
-            document.getElementById('admin-pass-input').value = '';
-            document.getElementById('login-error').classList.add('hidden');
+            const passInput = document.getElementById('admin-pass-input');
+            const errorEl = document.getElementById('login-error');
             const modal = document.getElementById('login-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.getElementById('admin-pass-input').focus();
+
+            if (passInput) passInput.value = '';
+            if (errorEl) errorEl.classList.add('hidden');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            if (passInput) {
+                setTimeout(() => passInput.focus(), 50);
+            }
         }
 
         function closeLoginModal() {
             const modal = document.getElementById('login-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
 
         function verifyAdminPassword() {
-            const val = document.getElementById('admin-pass-input').value;
+            const passInput = document.getElementById('admin-pass-input');
+            const errorEl = document.getElementById('login-error');
+            const val = passInput ? passInput.value : '';
+
             if (val === ADMIN_PASSWORD) {
                 isAdmin = true;
-                localStorage.setItem('liga_is_admin', 'true');
+                try {
+                    localStorage.setItem(ADMIN_KEY, 'true');
+                } catch (e) {}
                 closeLoginModal();
                 refreshAllViews();
                 showToast('¡Modo Administrador activado!');
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
+            } else if (errorEl) {
+                errorEl.classList.remove('hidden');
             }
         }
 
         function logoutAdmin() {
             isAdmin = false;
-            localStorage.setItem('liga_is_admin', 'false');
+            try {
+                localStorage.setItem(ADMIN_KEY, 'false');
+            } catch (e) {}
             refreshAllViews();
             showToast('Sesión de administrador cerrada');
         }
@@ -1065,24 +1099,35 @@
             showToast('Liga reiniciada por completo');
         }
 
-        document.getElementById('player-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'player-modal') closePlayerModal();
-        });
-        document.getElementById('login-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'login-modal') closeLoginModal();
-        });
-        document.getElementById('reset-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'reset-modal') closeResetModal();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closePlayerModal();
-                closeLoginModal();
-                closeResetModal();
-            }
-        });
+        document.addEventListener('DOMContentLoaded', () => {
+            const playerModal = document.getElementById('player-modal');
+            const loginModal = document.getElementById('login-modal');
+            const resetModal = document.getElementById('reset-modal');
 
-        window.addEventListener('DOMContentLoaded', () => {
+            if (playerModal) {
+                playerModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'player-modal') closePlayerModal();
+                });
+            }
+            if (loginModal) {
+                loginModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'login-modal') closeLoginModal();
+                });
+            }
+            if (resetModal) {
+                resetModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'reset-modal') closeResetModal();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closePlayerModal();
+                    closeLoginModal();
+                    closeResetModal();
+                }
+            });
+
             refreshAllViews();
         });
     </script>
